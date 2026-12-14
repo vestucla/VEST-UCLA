@@ -21,9 +21,13 @@ const BASE_TABS = [
   { href: "/members/alumni", label: "Alumni" },
 ];
 
-const ADMIN_TAB = { href: "/members/admin", label: "Manage" };
+const ADMIN_TABS = [
+  { href: "/members/unlisted", label: "Unlisted" },
+  { href: "/members/admin", label: "Manage" },
+];
 
 function isActiveTab(pathname: string, href: string) {
+  if (href === "/members") return pathname === "/members";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -32,7 +36,7 @@ export default function PortalShell({ title, subtitle, children, tabs }: Props) 
   const { isAdmin } = useAuth();
   
   const baseTabs = tabs ?? BASE_TABS;
-  const visibleTabs = isAdmin ? [...baseTabs, ADMIN_TAB] : baseTabs;
+  const visibleTabs = isAdmin ? [...baseTabs, ...ADMIN_TABS] : baseTabs;
 
   return (
     <div className="bg-white min-h-screen">

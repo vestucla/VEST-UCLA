@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { List, SignOut, X, ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { List, SignOut, X } from "@phosphor-icons/react/dist/ssr";
 import { useAuth } from "@/lib/auth";
 import { VestMark } from "@/components/ui/VestMark";
 import { FocusReticle } from "@/components/ui/FocusReticle";
@@ -176,18 +176,6 @@ export default function Nav() {
                 </div>
               </div>
             )}
-
-            <Link
-              href="/events"
-              aria-current={isCurrent(pathname, "/join") ? "page" : undefined}
-              className="btn btn-primary px-2.5 py-1.5 text-sm leading-[1.4] md:px-3 md:py-1 md:text-base"
-            >
-              {/* The full sentence does not survive a 375px pill next to the
-                  mark and the menu button, and truncating it mid-phrase reads
-                  as a bug — so the verb is what goes, not the destination. */}
-              <span className="hidden md:inline">Apply or RSVP for</span>
-              LA Tech Week <ArrowRight size={16} className="shrink-0" />
-            </Link>
 
             <button
               type="button"

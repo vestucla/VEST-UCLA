@@ -7,6 +7,8 @@ import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import PortalShell from "@/components/Members/PortalShell";
 import MemberProfile from "@/components/Members/MemberProfile";
 import { getMember, type Member } from "@/lib/members";
+import { useAuth } from "@/lib/auth";
+import { isOffRoster, MemberStatus } from "@/data/members";
 
 interface Params {
   params: Promise<{ slug: string }>;
@@ -14,6 +16,7 @@ interface Params {
 
 export default function MemberProfilePage({ params }: Params) {
   const { slug } = use(params);
+  const { user, isAdmin, loading: authLoading } = useAuth();
   const [member, setMember] = useState<Member | null | undefined>(undefined);
 
   useEffect(() => {
@@ -40,6 +43,23 @@ export default function MemberProfilePage({ params }: Params) {
     notFound();
   }
 
+  const hidden =
+    isOffRoster(member.status) &&
+    !isAdmin &&
+    user?.email?.toLowerCase() !== member.email.toLowerCase();
+  if (authLoading && isOffRoster(member.status)) {
+    return (
+      <main>
+        <PortalShell title="Loading…">
+          <div className="text-black-80">Fetching profile…</div>
+        </PortalShell>
+      </main>
+    );
+  }
+  if (hidden) {
+    notFound();
+  }
+
   return (
     <main>
       <PortalShell
@@ -51,11 +71,22 @@ export default function MemberProfilePage({ params }: Params) {
       >
         <div className="mb-6 md:mb-8">
           <Link
-            href={member.status === "alumni" ? "/members/alumni" : "/team"}
+            href={
+              member.status === MemberStatus.Alumni
+                ? "/members/alumni"
+                : isOffRoster(member.status)
+                  ? "/members/unlisted"
+                  : "/team"
+            }
             className="inline-flex items-center gap-2 text-sm font-medium text-blue transition-colors hover:text-blue-80"
           >
             <ArrowLeft size={16} weight="bold" />
-            Back to {member.status === "alumni" ? "alumni" : "directory"}
+            Back to{" "}
+            {member.status === MemberStatus.Alumni
+              ? "alumni"
+              : isOffRoster(member.status)
+                ? "unlisted"
+                : "directory"}
           </Link>
         </div>
         <MemberProfile member={member} />

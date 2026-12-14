@@ -24,7 +24,7 @@ export type CreateMemberInput = {
 };
 
 export type UpdateMemberInput = Partial<
-  Omit<MemberDoc, "uuid" | "email" | "createdAt">
+  Omit<MemberDoc, "uuid" | "createdAt">
 > & {
   experiences?: Experience[];
   interests?: string[];

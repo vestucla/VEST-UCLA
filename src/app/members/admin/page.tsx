@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { MembersOrm } from "@/lib/orm/members";
 import {
+  isOffRoster,
   MemberRole,
   MemberStatus,
   memberSlug,
@@ -143,7 +144,7 @@ export default function AdminPage() {
 
   const onExportCsv = () => {
     const header = ["Name", "Year", "Email", "Phone Number", "Major"];
-    const rows = members.map((m) => [
+    const rows = members.filter((m) => !isOffRoster(m.status)).map((m) => [
       `${m.firstName ?? ""} ${m.lastName ?? ""}`.trim(),
       m.classYear ?? "",
       m.email ?? "",
@@ -168,10 +169,12 @@ export default function AdminPage() {
     URL.revokeObjectURL(url);
   };
 
+  const listedMembers = members.filter((m) => !isOffRoster(m.status));
+
   return (
     <PortalShell
       title={<>Manage <span className="italic font-sans font-normal text-blue">Users</span></>}
-      subtitle="Create, edit, and manage member profiles."
+      subtitle="Create and edit member profiles. Change an email from a member’s Edit page. Inactive and unlisted members stay off this list until you set them to Active."
     >
       <div className="mx-auto max-w-5xl flex flex-col gap-12 pb-16">
         <section>
@@ -227,7 +230,9 @@ export default function AdminPage() {
                       onChange={(e) => setStatus(e.target.value as MemberStatus)}
                     >
                       <option value={MemberStatus.Active}>Active</option>
+                      <option value={MemberStatus.Inactive}>Inactive</option>
                       <option value={MemberStatus.Alumni}>Alumni</option>
+                      <option value={MemberStatus.Unlisted}>Unlisted</option>
                     </Select>
                   </div>
                 </div>
@@ -249,13 +254,13 @@ export default function AdminPage() {
         <section>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
             <h2 className="text-xl font-bold text-black">
-              All Members ({members.length})
+              All Members ({listedMembers.length})
             </h2>
             <Button
               type="button"
               variant="inverse"
               onClick={onExportCsv}
-              disabled={members.length === 0}
+              disabled={listedMembers.length === 0}
             >
               Export CSV
             </Button>
@@ -275,14 +280,14 @@ export default function AdminPage() {
                 </tr>
               </thead>
               <tbody>
-                {members.length === 0 ? (
+                {listedMembers.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-4 py-8 text-center text-sm text-black-80">
                       No members found.
                     </td>
                   </tr>
                 ) : (
-                  members.map((m) => (
+                  listedMembers.map((m) => (
                     <tr key={m.uuid} className="border-b border-black-10 hover:bg-haze/50 transition-colors last:border-0">
                       <td className="px-4 py-3 text-sm text-black font-medium">
                         {m.firstName} {m.lastName}
@@ -297,7 +302,7 @@ export default function AdminPage() {
                               : "bg-black-10 text-black-80"
                           }`}
                         >
-                          {m.status}
+                          {m.status ?? "active"}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-sm text-black-80">{m.email}</td>

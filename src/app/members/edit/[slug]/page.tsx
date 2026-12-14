@@ -120,6 +120,7 @@ export default function EditProfilePage({ params }: Params) {
   const [saving, setSaving] = useState(false);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [memberEmail, setMemberEmail] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
   const [canEdit, setCanEdit] = useState(false);
 
   const [firstName, setFirstName] = useState("");
@@ -172,6 +173,7 @@ export default function EditProfilePage({ params }: Params) {
 
         setCanEdit(true);
         setMemberEmail(foundMember.email);
+        setEmail(foundMember.email);
         setFirstName(foundMember.firstName ?? "");
         setLastName(foundMember.lastName ?? "");
         setBio(foundMember.bio ?? "");
@@ -335,6 +337,7 @@ export default function EditProfilePage({ params }: Params) {
       if (isAdmin) {
         payload.role = role;
         payload.status = status;
+        payload.email = email;
       }
 
       const controller = new AbortController();
@@ -421,6 +424,22 @@ export default function EditProfilePage({ params }: Params) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Field label="First name" value={firstName} onChange={setFirstName} />
             <Field label="Last name" value={lastName} onChange={setLastName} />
+            {isAdmin && (
+              <div className="flex flex-col gap-1.5 md:col-span-2">
+                <label className="text-xs uppercase tracking-wider text-black-80 font-medium">
+                  Email
+                </label>
+                <Input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+                <p className="text-xs text-black-80">
+                  Sign-in matches this address to their Google account. Save the profile to update it.
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -501,7 +520,9 @@ export default function EditProfilePage({ params }: Params) {
                 <label className="text-xs uppercase tracking-wider text-red-800 font-medium">Status</label>
                 <Select value={status} onChange={(e) => setStatus(e.target.value as MemberStatus)}>
                   <option value={MemberStatus.Active}>Active</option>
+                  <option value={MemberStatus.Inactive}>Inactive</option>
                   <option value={MemberStatus.Alumni}>Alumni</option>
+                  <option value={MemberStatus.Unlisted}>Unlisted</option>
                 </Select>
               </div>
             </div>

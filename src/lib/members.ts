@@ -1,7 +1,7 @@
 // Data access layer for the member portal (read helpers for UI).
 // Mutations go through MembersOrm / MembersAdminOrm.
 
-import { MemberStatus, VestTitle, type Member } from "@/data/members";
+import { isOffRoster, MemberStatus, VestTitle, type Member } from "@/data/members";
 import { MembersOrm, toMember } from "@/lib/orm/members";
 
 export { MemberStatus };
@@ -81,6 +81,7 @@ export async function searchMembers(
   return members
     .filter((m) => {
       if (opts.status && m.status !== opts.status) return false;
+      if (!opts.status && isOffRoster(m.status)) return false;
 
       if (q) {
         const haystack = [
@@ -118,15 +119,19 @@ export async function searchMembers(
     .sort(compareMembersForDirectory);
 }
 
-export async function getAllCompanies(): Promise<string[]> {
-  const members = await getAllMembers();
+export async function getAllCompanies(status?: MemberStatus): Promise<string[]> {
+  const members = (await getAllMembers()).filter((m) =>
+    status ? m.status === status : !isOffRoster(m.status)
+  );
   const set = new Set<string>();
   for (const m of members) for (const e of m.experiences) set.add(e.company);
   return Array.from(set).sort();
 }
 
-export async function getAllInterests(): Promise<string[]> {
-  const members = await getAllMembers();
+export async function getAllInterests(status?: MemberStatus): Promise<string[]> {
+  const members = (await getAllMembers()).filter((m) =>
+    status ? m.status === status : !isOffRoster(m.status)
+  );
   const set = new Set<string>();
   for (const m of members) for (const i of m.interests) set.add(i);
   return Array.from(set).sort();

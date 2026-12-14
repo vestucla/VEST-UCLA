@@ -34,7 +34,10 @@ function parseRole(value: unknown): MemberRole {
 }
 
 function parseStatus(value: unknown): MemberStatus {
-  return value === MemberStatus.Alumni ? MemberStatus.Alumni : MemberStatus.Active;
+  if (value === MemberStatus.Alumni) return MemberStatus.Alumni;
+  if (value === MemberStatus.Inactive) return MemberStatus.Inactive;
+  if (value === MemberStatus.Unlisted) return MemberStatus.Unlisted;
+  return MemberStatus.Active;
 }
 
 function parseString(value: unknown): string | undefined {

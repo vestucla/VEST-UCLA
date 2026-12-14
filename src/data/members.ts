@@ -4,6 +4,15 @@
 export enum MemberStatus {
   Active = "active",
   Alumni = "alumni",
+  /** Taken off the public roster. Shown with unlisted members. */
+  Inactive = "inactive",
+  /** Hidden from public pages until an admin lists them after graduation. */
+  Unlisted = "unlisted",
+}
+
+/** Inactive and unlisted members stay off the public site and the Manage list. */
+export function isOffRoster(status?: MemberStatus | null): boolean {
+  return status === MemberStatus.Inactive || status === MemberStatus.Unlisted;
 }
 
 export enum MemberRole {
@@ -120,6 +129,10 @@ export function memberSlug(firstName: string, lastName: string): string {
 /** Canonical form used for storing and looking up member emails. */
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
+}
+
+export function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 export type ExperienceItem = Experience;

@@ -6,6 +6,7 @@ import {
   VestTitle,
   JoinedQuarter,
   MemberStatus,
+  isValidEmail,
   normalizeEmail,
 } from "@/data/members";
 
@@ -243,6 +244,23 @@ export async function POST(req: NextRequest) {
         !(Object.values(MemberStatus) as string[]).includes(updateData.status)
       ) {
         return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+      }
+
+      if (typeof profileData.email === "string") {
+        const nextEmail = normalizeEmail(profileData.email);
+        if (!isValidEmail(nextEmail)) {
+          return NextResponse.json({ error: "Invalid email" }, { status: 400 });
+        }
+        if (nextEmail !== normalizeEmail(member.email)) {
+          const existing = await MembersAdminOrm.findByEmail(nextEmail);
+          if (existing && existing.uuid !== member.uuid) {
+            return NextResponse.json(
+              { error: "A member with this email already exists" },
+              { status: 400 }
+            );
+          }
+          updateData.email = nextEmail;
+        }
       }
     }
 

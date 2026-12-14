@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { eventsByDate } from "@/data/events";
 import { EventCarousel } from "@/components/events/EventCarousel";
-import { TechWeekSection } from "@/components/events/TechWeekSection";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { FadeIn } from "@/components/ui/FadeIn";
 
@@ -19,24 +18,10 @@ export default function Events() {
         description="Join us for speaker sessions, founder chats, workshops and community socials. Catch up on what we've been doing below."
       />
 
-      <TechWeekSection />
-
-      {/* Past events */}
-      <section
-        aria-labelledby="past-events-heading"
-        className="section bg-haze"
-      >
-        <div className="container-content flex flex-col gap-7 md:gap-12">
-          <FadeIn>
-            <h2
-              id="past-events-heading"
-              className="font-display text-display-sm text-blue"
-            >
-              Past events
-            </h2>
-          </FadeIn>
-          <FadeIn delay={80} className="reveal-media">
-            <EventCarousel events={eventsByDate} label="Past events" />
+      <section aria-label="Events" className="section bg-haze pt-0">
+        <div className="container-content">
+          <FadeIn className="reveal-media">
+            <EventCarousel events={eventsByDate} />
           </FadeIn>
         </div>
       </section>

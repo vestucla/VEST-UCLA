@@ -102,7 +102,7 @@ export default function MemberDirectory({ status, emptyHint }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getAllCompanies(), getAllInterests()]).then(([c, i]) => {
+    Promise.all([getAllCompanies(status), getAllInterests(status)]).then(([c, i]) => {
       if (cancelled) return;
       setAllCompanies(c);
       setAllInterests(i);
@@ -110,7 +110,7 @@ export default function MemberDirectory({ status, emptyHint }: Props) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [status]);
 
   useEffect(() => {
     let cancelled = false;
