@@ -25,6 +25,7 @@ export enum VestTitle {
   President = "President",
   InternalVicePresident = "Internal Vice President",
   ExternalVicePresident = "External Vice President",
+  DirectorOfFinance = "Director of Finance",
   DirectorOfMediaAndMarketing = "Director of Media & Marketing",
   DirectorOfDesign = "Director of Design",
   DirectorOfMembership = "Director of Membership",
