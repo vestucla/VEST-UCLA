@@ -3,10 +3,11 @@ import {
   MemberDoc,
   MemberRole,
   MemberStatus,
-  VestTitle,
   JoinedQuarter,
   memberSlug,
+  normalizeVestTitles,
   type Experience,
+  type VestTitle,
 } from "@/data/members";
 
 export function computeCompanies(experiences: Experience[]): string[] {
@@ -15,11 +16,15 @@ export function computeCompanies(experiences: Experience[]): string[] {
   );
 }
 
-function parseVestTitle(value: unknown): VestTitle | undefined {
-  if (typeof value !== "string") return undefined;
-  return (Object.values(VestTitle) as string[]).includes(value)
-    ? (value as VestTitle)
-    : undefined;
+function parseVestTitles(data: Record<string, unknown>): VestTitle[] {
+  if (Array.isArray(data.vestTitles)) {
+    return normalizeVestTitles(
+      data.vestTitles.filter((item): item is string => typeof item === "string")
+    );
+  }
+  return typeof data.vestTitle === "string"
+    ? normalizeVestTitles([data.vestTitle])
+    : [];
 }
 
 function parseJoinedQuarter(value: unknown): JoinedQuarter | undefined {
@@ -87,7 +92,7 @@ export function toMemberDoc(
         ? data.profileCompleted
         : undefined,
     createdAt: parseString(data.createdAt),
-    vestTitle: parseVestTitle(data.vestTitle),
+    vestTitles: parseVestTitles(data),
     classYear: parseString(data.classYear),
     joinedYear: parseString(data.joinedYear),
     joinedQuarter: parseJoinedQuarter(data.joinedQuarter),
@@ -125,7 +130,7 @@ export function toMember(doc: MemberDoc): Member {
     email: doc.email,
     status: doc.status ?? MemberStatus.Active,
     role: doc.role ?? MemberRole.Member,
-    vestTitle: doc.vestTitle,
+    vestTitles: doc.vestTitles ?? [],
     classYear: doc.classYear,
     joinedYear: doc.joinedYear,
     joinedQuarter: doc.joinedQuarter,

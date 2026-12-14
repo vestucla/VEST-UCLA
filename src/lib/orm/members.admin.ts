@@ -4,9 +4,10 @@ import {
   MemberRole,
   MemberStatus,
   type Experience,
-  VestTitle,
+  type VestTitle,
   JoinedQuarter,
   normalizeEmail,
+  normalizeVestTitles,
 } from "@/data/members";
 import { toMemberDoc } from "@/lib/orm/mappers";
 
@@ -18,6 +19,7 @@ export type CreateMemberInput = {
   lastName: string;
   role?: MemberRole;
   status?: MemberStatus;
+  vestTitles?: VestTitle[];
   vestTitle?: VestTitle;
   joinedYear?: string;
   joinedQuarter?: JoinedQuarter;
@@ -69,7 +71,11 @@ export const MembersAdminOrm = {
       lastName: input.lastName,
       role: input.role ?? MemberRole.Member,
       status: input.status ?? MemberStatus.Active,
-      vestTitle: input.vestTitle ?? null,
+      vestTitles: normalizeVestTitles([
+        ...(input.vestTitles ?? []),
+        ...(input.vestTitle ? [input.vestTitle] : []),
+      ]),
+      vestTitle: null,
       joinedYear: input.joinedYear ?? null,
       joinedQuarter: input.joinedQuarter ?? null,
       profileCompleted: false,

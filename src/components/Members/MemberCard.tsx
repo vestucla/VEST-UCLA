@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { CardArrow } from "@/components/ui/CardArrow";
+import { formatVestTitles } from "@/data/members";
 import type { Member } from "@/lib/members";
 
 interface Props {
@@ -38,7 +39,9 @@ export default function MemberCard({ member, href }: Props) {
             </h3>
             <CardArrow className="mt-0.5" />
           </div>
-          <p className="text-sm text-black-80">{member.vestTitle}</p>
+          {member.vestTitles.length > 0 && (
+            <p className="text-sm text-black-80">{formatVestTitles(member.vestTitles)}</p>
+          )}
 
           {topCompanies.length > 0 && (
             <div className="flex flex-wrap gap-2 mt-3">

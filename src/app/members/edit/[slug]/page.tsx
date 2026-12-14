@@ -15,6 +15,7 @@ import {
   VEST_TITLE_OPTIONS,
   JOINED_QUARTER_OPTIONS,
   memberSlug,
+  normalizeVestTitles,
 } from "@/data/members";
 import { Input, Select, Textarea } from "@/components/ui/Forms";
 import { Button } from "@/components/ui/Button";
@@ -135,7 +136,7 @@ export default function EditProfilePage({ params }: Params) {
   const [twitter, setTwitter] = useState("");
   const [github, setGithub] = useState("");
   const [website, setWebsite] = useState("");
-  const [vestTitle, setVestTitle] = useState<VestTitle | "">("");
+  const [vestTitles, setVestTitles] = useState<VestTitle[]>([]);
   const [joinedQuarter, setJoinedQuarter] = useState<JoinedQuarter | "">("");
   const [phone, setPhone] = useState("");
   const [joinedYear, setJoinedYear] = useState("");
@@ -186,7 +187,7 @@ export default function EditProfilePage({ params }: Params) {
         setTwitter(foundMember.twitter ?? "");
         setGithub(foundMember.github ?? "");
         setWebsite(foundMember.website ?? "");
-        setVestTitle(foundMember.vestTitle ?? "");
+        setVestTitles(foundMember.vestTitles ?? []);
         setJoinedQuarter(foundMember.joinedQuarter ?? "");
         const contact = await MembersOrm.findContactByUuid(foundMember.uuid);
         setPhone(contact?.phone ?? "");
@@ -321,7 +322,7 @@ export default function EditProfilePage({ params }: Params) {
         twitter,
         github,
         website,
-        vestTitle: vestTitle || undefined,
+        vestTitles,
         joinedQuarter: joinedQuarter || undefined,
         phone,
         joinedYear,
@@ -442,21 +443,29 @@ export default function EditProfilePage({ params }: Params) {
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5 flex-1">
-              <label className="text-xs uppercase tracking-wider text-black-80 font-medium">VEST Title</label>
-              <Select
-                value={vestTitle}
-                onChange={(e) => setVestTitle((e.target.value as VestTitle) || "")}
-              >
-                <option value="">None</option>
-                {VEST_TITLE_OPTIONS.map((title) => (
-                  <option key={title} value={title}>
-                    {title}
-                  </option>
-                ))}
-              </Select>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs uppercase tracking-wider text-black-80 font-medium">VEST Titles</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {VEST_TITLE_OPTIONS.map((title) => (
+                <label key={title} className="flex items-center gap-2 text-sm text-black">
+                  <input
+                    type="checkbox"
+                    checked={vestTitles.includes(title)}
+                    onChange={() =>
+                      setVestTitles((current) =>
+                        current.includes(title)
+                          ? current.filter((item) => item !== title)
+                          : normalizeVestTitles([...current, title])
+                      )
+                    }
+                  />
+                  {title}
+                </label>
+              ))}
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Field label="Joined Year" value={joinedYear} onChange={setJoinedYear} placeholder="e.g. 2024" />
           </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { formatVestTitles } from "@/data/members";
 import type { Member } from "@/lib/members";
 import { useAuth } from "@/lib/auth";
 import { Card } from "@/components/ui/card";
@@ -41,7 +42,9 @@ export default function MemberProfile({ member }: Props) {
           <h2 className="font-sans font-bold text-3xl text-black leading-tight">
             {member.firstName} {member.lastName}
           </h2>
-          <p className="text-lg text-black-80">{member.vestTitle}</p>
+          {member.vestTitles.length > 0 && (
+            <p className="text-lg text-black-80">{formatVestTitles(member.vestTitles)}</p>
+          )}
           
           <div className="flex flex-col gap-1 mt-2">
             {member.classYear && <p className="text-sm text-black-50">Class of {member.classYear}</p>}

@@ -1,7 +1,7 @@
 // Data access layer for the member portal (read helpers for UI).
 // Mutations go through MembersOrm / MembersAdminOrm.
 
-import { isOffRoster, MemberStatus, VestTitle, type Member } from "@/data/members";
+import { isOffRoster, MemberStatus, VEST_TITLE_OPTIONS, type Member } from "@/data/members";
 import { MembersOrm, toMember } from "@/lib/orm/members";
 
 export { MemberStatus };
@@ -42,25 +42,20 @@ export interface MemberSearchOptions {
   status?: MemberStatus;
 }
 
-const VEST_TITLE_ORDER: VestTitle[] = [
-  VestTitle.President,
-  VestTitle.VicePresident,
-  VestTitle.HeadOfFinance,
-  VestTitle.HeadOfDesignAndMedia,
-  VestTitle.HeadOfMeetings,
-  VestTitle.HeadOfEngagement,
-  VestTitle.HeadOfRecruitment,
-  VestTitle.DirectorOfRecruitment,
-  VestTitle.Builder,
-];
-
 const vestTitleRank = new Map(
-  VEST_TITLE_ORDER.map((title, index) => [title, index])
+  VEST_TITLE_OPTIONS.map((title, index) => [title, index])
 );
 
+function bestTitleRank(member: Member): number {
+  if (member.vestTitles.length === 0) return Number.MAX_SAFE_INTEGER;
+  return Math.min(
+    ...member.vestTitles.map((title) => vestTitleRank.get(title) ?? Number.MAX_SAFE_INTEGER)
+  );
+}
+
 function compareMembersForDirectory(a: Member, b: Member): number {
-  const aRank = vestTitleRank.get(a.vestTitle ?? VestTitle.Builder) ?? Number.MAX_SAFE_INTEGER;
-  const bRank = vestTitleRank.get(b.vestTitle ?? VestTitle.Builder) ?? Number.MAX_SAFE_INTEGER;
+  const aRank = bestTitleRank(a);
+  const bRank = bestTitleRank(b);
 
   if (aRank !== bRank) return aRank - bRank;
 
@@ -87,7 +82,7 @@ export async function searchMembers(
         const haystack = [
           m.firstName,
           m.lastName,
-          m.vestTitle ?? "",
+          ...m.vestTitles,
           m.bio ?? "",
           m.major ?? "",
           m.city ?? "",

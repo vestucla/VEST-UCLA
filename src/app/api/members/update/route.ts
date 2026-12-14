@@ -3,11 +3,12 @@ import { getAdminAuth } from "@/lib/firebase-admin";
 import { MembersAdminOrm } from "@/lib/orm/members.admin";
 import {
   MemberRole,
-  VestTitle,
   JoinedQuarter,
   MemberStatus,
   isValidEmail,
+  isVestTitle,
   normalizeEmail,
+  normalizeVestTitles,
 } from "@/data/members";
 
 export const runtime = "nodejs";
@@ -89,7 +90,7 @@ export async function POST(req: NextRequest) {
       "github",
       "website",
       "experiences",
-      "vestTitle",
+      "vestTitles",
       "phone",
       "imageSrc",
       "joinedYear",
@@ -182,13 +183,23 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (typeof updateData.vestTitle === "string" && updateData.vestTitle.length > 0) {
-      if (!(Object.values(VestTitle) as string[]).includes(updateData.vestTitle)) {
+    if ("vestTitles" in updateData) {
+      const raw = updateData.vestTitles;
+      if (
+        !Array.isArray(raw) ||
+        raw.some((item) => typeof item !== "string")
+      ) {
         return NextResponse.json(
-          { error: "Invalid vestTitle" },
+          { error: "vestTitles must be an array of strings" },
           { status: 400 }
         );
       }
+      const titles = raw.filter((item): item is string => typeof item === "string");
+      if (titles.some((title) => title.length > 0 && !isVestTitle(title))) {
+        return NextResponse.json({ error: "Invalid vest title" }, { status: 400 });
+      }
+      updateData.vestTitles = normalizeVestTitles(titles);
+      updateData.vestTitle = null;
     }
 
     if (
